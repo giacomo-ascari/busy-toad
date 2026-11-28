@@ -270,8 +270,10 @@ int main(void)
   MX_TIM2_Init();
   /* USER CODE BEGIN 2 */
   HAL_SD_CardInfoTypeDef CardInfo;
-  if (HAL_SD_GetCardInfo(&hsd1, &CardInfo) != HAL_OK) {
-    Error_Handler();
+  if (HAL_GPIO_ReadPin(SD_DET_GPIO_Port, SD_DET_Pin) == GPIO_PIN_SET) {
+    if (HAL_SD_GetCardInfo(&hsd1, &CardInfo) != HAL_OK) {
+      Error_Handler();
+    }
   }
 
   memset(hpDacData, 0, sizeof(hpDacData));
@@ -280,10 +282,10 @@ int main(void)
   HAL_I2S_Transmit_DMA(&hi2s2, (uint16_t*)hpDacData,HP_BUFFER_SIZE);
   HAL_I2SEx_TransmitReceive_DMA(&hi2s1, (const uint16_t *)codecDacData, (uint16_t *)codecAdcData, CODEC_BUFFER_SIZE);
 
-  HAL_StatusTypeDef codecStatus = CS4282P_Init(&hcs4282p, &hi2c2, &hi2s1, CODEC_RESET_GPIO_Port, CODEC_RESET_Pin);
-  if (codecStatus != HAL_OK) {
-    Error_Handler();
-  }
+  //HAL_StatusTypeDef codecStatus = CS4282P_Init(&hcs4282p, &hi2c2, &hi2s1, CODEC_RESET_GPIO_Port, CODEC_RESET_Pin);
+  //if (codecStatus != HAL_OK) {
+  //  Error_Handler();
+  //}
 
   if (HAL_ADC_Start_DMA(&hadc1, (uint32_t*)expData, 4) != HAL_OK) {
     Error_Handler();
@@ -307,11 +309,9 @@ int main(void)
     /* USER CODE BEGIN 3 */
     tick = HAL_GetTick();
     if (tick % 1000 > 500 && tick % 4 == 0) {
-      HAL_GPIO_WritePin(GPIOB, LED_A_Pin | LED_B_Pin, GPIO_PIN_SET);
-      HAL_GPIO_WritePin(GPIOD, LED_C_Pin | LED_D_Pin, GPIO_PIN_SET);
+      HAL_GPIO_WritePin(GPIOE, LED_RD_Pin, GPIO_PIN_SET);
     } else {
-      HAL_GPIO_WritePin(GPIOB, LED_A_Pin | LED_B_Pin, GPIO_PIN_RESET);
-      HAL_GPIO_WritePin(GPIOD, LED_C_Pin | LED_D_Pin, GPIO_PIN_RESET);
+      HAL_GPIO_WritePin(GPIOE, LED_RD_Pin , GPIO_PIN_RESET);
     }
 
     if (hpDataReady) {
@@ -909,9 +909,6 @@ static void MX_DMA_Init(void)
   /* DMA1_Stream5_IRQn interrupt configuration */
   HAL_NVIC_SetPriority(DMA1_Stream5_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(DMA1_Stream5_IRQn);
-  /* DMAMUX1_OVR_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMAMUX1_OVR_IRQn, 0, 0);
-  HAL_NVIC_EnableIRQ(DMAMUX1_OVR_IRQn);
 
 }
 
@@ -939,19 +936,22 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_WritePin(CODEC_RESET_GPIO_Port, CODEC_RESET_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(LED_RD_GPIO_Port, LED_RD_Pin, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOD, AUX_OUTPUT_Pin|LED_D_Pin|LED_C_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pin Output Level */
-  HAL_GPIO_WritePin(GPIOB, LED_B_Pin|LED_A_Pin|LED_RD_Pin, GPIO_PIN_RESET);
+  HAL_GPIO_WritePin(GPIOB, LED_B_Pin|LED_A_Pin|LED_RD_AAA_Pin, GPIO_PIN_RESET);
 
   /*Configure GPIO pins : X_Pin XE3_Pin XE4_Pin XE5_Pin
                            XE6_Pin XE7_Pin XE8_Pin XE9_Pin
                            XE10_Pin XE11_Pin XE12_Pin XE13_Pin
-                           XE14_Pin XE15_Pin XE0_Pin XE1_Pin */
+                           XE14_Pin XE0_Pin XE1_Pin */
   GPIO_InitStruct.Pin = X_Pin|XE3_Pin|XE4_Pin|XE5_Pin
                           |XE6_Pin|XE7_Pin|XE8_Pin|XE9_Pin
                           |XE10_Pin|XE11_Pin|XE12_Pin|XE13_Pin
-                          |XE14_Pin|XE15_Pin|XE0_Pin|XE1_Pin;
+                          |XE14_Pin|XE0_Pin|XE1_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
   GPIO_InitStruct.Pull = GPIO_PULLDOWN;
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
@@ -985,6 +985,13 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_PULLDOWN;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
+  /*Configure GPIO pin : LED_RD_Pin */
+  GPIO_InitStruct.Pin = LED_RD_Pin;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
+  GPIO_InitStruct.Pull = GPIO_NOPULL;
+  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+  HAL_GPIO_Init(LED_RD_GPIO_Port, &GPIO_InitStruct);
+
   /*Configure GPIO pins : AUX_OUTPUT_Pin LED_D_Pin LED_C_Pin */
   GPIO_InitStruct.Pin = AUX_OUTPUT_Pin|LED_D_Pin|LED_C_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
@@ -992,16 +999,16 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
   HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : AUX_INPUT_Pin SD_DETECT_Pin BTN_D_Pin BTN_C_Pin */
-  GPIO_InitStruct.Pin = AUX_INPUT_Pin|SD_DETECT_Pin|BTN_D_Pin|BTN_C_Pin;
+  /*Configure GPIO pins : AUX_INPUT_Pin SD_DET_Pin BTN_D_Pin BTN_C_Pin */
+  GPIO_InitStruct.Pin = AUX_INPUT_Pin|SD_DET_Pin|BTN_D_Pin|BTN_C_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
 
   /*Configure GPIO pins : XD12_Pin XD13_Pin XD14_Pin XD15_Pin
-                           XD0_Pin XD1_Pin */
+                           XD0_Pin XD3_Pin */
   GPIO_InitStruct.Pin = XD12_Pin|XD13_Pin|XD14_Pin|XD15_Pin
-                          |XD0_Pin|XD1_Pin;
+                          |XD0_Pin|XD3_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_ANALOG;
   GPIO_InitStruct.Pull = GPIO_PULLDOWN;
   HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
@@ -1018,8 +1025,8 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : LED_B_Pin LED_A_Pin LED_RD_Pin */
-  GPIO_InitStruct.Pin = LED_B_Pin|LED_A_Pin|LED_RD_Pin;
+  /*Configure GPIO pins : LED_B_Pin LED_A_Pin LED_RD_AAA_Pin */
+  GPIO_InitStruct.Pin = LED_B_Pin|LED_A_Pin|LED_RD_AAA_Pin;
   GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
