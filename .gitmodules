@@ -1,0 +1,6 @@
+[submodule "busy-toad-h750-code"]
+	path = busy-toad-h750-code
+	url = https://github.com/giacomo-ascari/busy-toad-h750-code
+[submodule "busy-toad-h523-code"]
+	path = busy-toad-h523-code
+	url = https://github.com/giacomo-ascari/busy-toad-h523-code
