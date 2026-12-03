@@ -1781,10 +1781,6 @@
 		(uuid "241fe8fd-431a-46b5-b2ab-323437de348d")
 	)
 	(no_connect
-		(at 88.9 96.52)
-		(uuid "57f21146-b947-4ab7-b935-4c1121a69ab6")
-	)
-	(no_connect
 		(at 88.9 104.14)
 		(uuid "61103006-0fb0-49c8-924d-b4d677b37ba1")
 	)
@@ -2671,6 +2667,30 @@
 					(size 1.27 1.27)
 				)
 				(justify left)
+			)
+		)
+	)
+	(global_label "GPIO_MAIN_TO_S"
+		(shape output)
+		(at 88.9 96.52 180)
+		(fields_autoplaced yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right)
+		)
+		(uuid "d7c3f699-8692-43c7-9f48-dd4181b35f10")
+		(property "Intersheetrefs" "${INTERSHEET_REFS}"
+			(at 70.5538 96.52 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
 			)
 		)
 	)
